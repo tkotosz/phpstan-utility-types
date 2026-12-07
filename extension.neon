@@ -1,4 +1,4 @@
-# Utility types for PHPDoc: Exclude<T, U>, TemplateTypes<T, Class, 'Name'>, IntersectionOf<T>.
+# Utility types for PHPDoc: Exclude<T, U>, Extract<T, U>, TemplateTypes<T, Class, 'Name'>, IntersectionOf<T>.
 # Picked up by phpstan/extension-installer, or included by hand.
 services:
     -

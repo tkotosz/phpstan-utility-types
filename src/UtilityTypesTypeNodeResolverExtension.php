@@ -16,7 +16,7 @@ use PHPStan\Type\Type;
 use PHPStan\Type\VerbosityLevel;
 
 /**
- * `Exclude<T, U>`, `TemplateTypes<T, Class, 'Name'>` and `IntersectionOf<T>` in PHPDoc.
+ * `Exclude<T, U>`, `Extract<T, U>`, `TemplateTypes<T, Class, 'Name'>` and `IntersectionOf<T>` in PHPDoc.
  *
  * As PHPStan does for its own `key-of<T>`: a type holding no template types is worked out here,
  * and a misused one is an error type with the reason, which PHPStan reports where it is written
@@ -43,6 +43,9 @@ final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExt
             'Exclude' => \count($arguments) === 2
                 ? self::resolvedIfPossible(new ExcludeType($arguments[0], $arguments[1]))
                 : self::wrongCount('Exclude<T, U>', 2, \count($arguments)),
+            'Extract' => \count($arguments) === 2
+                ? self::resolvedIfPossible(new ExtractType($arguments[0], $arguments[1]))
+                : self::wrongCount('Extract<T, U>', 2, \count($arguments)),
             'IntersectionOf' => \count($arguments) === 1
                 ? self::resolvedIfPossible(new IntersectionOfType($arguments[0]))
                 : self::wrongCount('IntersectionOf<T>', 1, \count($arguments)),
