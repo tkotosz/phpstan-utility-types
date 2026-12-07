@@ -1,15 +1,16 @@
 # PHPStan utility types
 
-A PHPStan extension with three PHPDoc types that compute a type from other types, in the spirit
+A PHPStan extension with four PHPDoc types that compute a type from other types, in the spirit
 of TypeScript's utility types:
 
 | Type                              | Gives                                                                      |
 | --------------------------------- | -------------------------------------------------------------------------- |
 | `Exclude<T, U>`                   | the union `T` without its members that are `U`                             |
+| `Extract<T, U>`                   | the members of the union `T` that are `U`                                  |
 | `TemplateTypes<T, Class, 'Name'>` | the array `T` with each value replaced by its template type `Name` of `Class` |
 | `IntersectionOf<T>`               | the intersection of the values of the array `T`                            |
 
-All three work with generics: each is worked out at the call, once the template types are known.
+All four work with generics: each is worked out at the call, once the template types are known.
 
 ## Why
 
@@ -55,6 +56,30 @@ function report(Errors $errors): void
 {
     $errors->handle(static function (InvalidEmail $e): void { … });      // Errors<Taken|Broken>
 }
+```
+
+## Extract
+
+`Extract<T, U>` is the counterpart of `Exclude<T, U>`: the members of the union `T` that are `U`.
+Together they split `T`.
+
+- a member that is a subtype of `U` is kept: `Extract<Page|Taken, Problem>` is `Taken` when it
+  implements `Problem`;
+- a member only perhaps `U` is left out: with `Answer` an interface, `Extract<Answer|Taken,
+  Problem>` is `Taken`. A class could implement both interfaces, but a value typed `Answer` is
+  not taken for a `Problem`. A conditional type (`T is Problem ? T : never`) gives
+  `Answer&Problem` for it instead;
+- when none is, it is `never`.
+
+```php
+/**
+ * The errors a call can give: the members of what it returns that are problems.
+ *
+ * @template TResult
+ * @param callable(): TResult $call
+ * @return Extract<TResult, Problem>
+ */
+function problemsOf(callable $call): mixed { … }
 ```
 
 ## TemplateTypes

@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Turnout\PHPStan\UtilityTypes\Tests\Extract;
+
+use function PHPStan\Testing\assertType;
+
+interface Problem {}
+interface Answer {}
+final class Taken implements Problem {}
+final class Broken implements Problem {}
+final class Page implements Answer {}
+
+/** @param Extract<Page|Taken|Broken, Problem> $x the members that are U */
+function errors($x): void { assertType('Turnout\PHPStan\UtilityTypes\Tests\Extract\Broken|Turnout\PHPStan\UtilityTypes\Tests\Extract\Taken', $x); }
+
+/** @param Extract<Answer|Taken, Problem> $x an interface only perhaps U (a class may implement both) is left out */
+function perhaps($x): void { assertType('Turnout\PHPStan\UtilityTypes\Tests\Extract\Taken', $x); }
+
+/** @param Extract<Answer, Problem> $x none of them: never */
+function none($x): void { assertType('*NEVER*', $x); }
+
+/** @param Extract<int|string|null, null> $x */
+function scalars($x): void { assertType('null', $x); }
+
+/**
+ * @template T
+ * @param T $x
+ * @return Extract<T, Problem>
+ */
+function problemsIn(mixed $x): mixed { return $x; }
+
+function generic(Answer|Taken $value): void { assertType('Turnout\PHPStan\UtilityTypes\Tests\Extract\Taken', problemsIn($value)); }
