@@ -10,9 +10,19 @@ use PHPStan\PhpDoc\TypeNodeResolverAwareExtension;
 use PHPStan\PhpDoc\TypeNodeResolverExtension;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use PHPStan\Type\ErrorType;
+use PHPStan\Type\LateResolvableType;
 use PHPStan\Type\Type;
+use PHPStan\Type\VerbosityLevel;
 
-/** `Exclude<T, U>`, `TemplateTypes<T, Class, 'Name'>` and `IntersectionOf<T>` in PHPDoc. */
+/**
+ * `Exclude<T, U>`, `TemplateTypes<T, Class, 'Name'>` and `IntersectionOf<T>` in PHPDoc.
+ *
+ * As PHPStan does for its own `key-of<T>`: a type holding no template types is worked out here,
+ * and a misused one is an error type with the reason, which PHPStan reports where it is written
+ * ("contains unresolvable type"). A type holding template types is worked out at each call, and
+ * reported there if it goes wrong.
+ */
 final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExtension, TypeNodeResolverAwareExtension
 {
     private TypeNodeResolver $resolver;
@@ -27,26 +37,51 @@ final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExt
         if (!$typeNode instanceof GenericTypeNode) {
             return null;
         }
-        $arguments = $typeNode->genericTypes;
-        $operator = (string) $typeNode->type;
-        if ($operator === 'Exclude' && \count($arguments) === 2) {
-            return new ExcludeType($this->resolver->resolve($arguments[0], $nameScope), $this->resolver->resolve($arguments[1], $nameScope));
-        }
-        if ($operator === 'IntersectionOf' && \count($arguments) === 1) {
-            return new IntersectionOfType($this->resolver->resolve($arguments[0], $nameScope));
-        }
-        if ($operator === 'TemplateTypes' && \count($arguments) === 3) {
-            // the class, and the template's name as a string literal: as template-type<…> takes them
-            $class = $this->resolver->resolve($arguments[1], $nameScope)->getObjectClassNames()[0] ?? null;
-            $name = $this->resolver->resolve($arguments[2], $nameScope)->getConstantStrings()[0] ?? null;
-            if ($class === null || $name === null) {
-                return null;
-            }
-            /** @var class-string $class an object type's class */
+        $arguments = array_map(fn (TypeNode $argument): Type => $this->resolver->resolve($argument, $nameScope), $typeNode->genericTypes);
 
-            return new TemplateTypesType($this->resolver->resolve($arguments[0], $nameScope), $class, $name->getValue());
+        return match ((string) $typeNode->type) {
+            'Exclude' => \count($arguments) === 2
+                ? self::resolvedIfPossible(new ExcludeType($arguments[0], $arguments[1]))
+                : self::wrongCount('Exclude<T, U>', 2, \count($arguments)),
+            'IntersectionOf' => \count($arguments) === 1
+                ? self::resolvedIfPossible(new IntersectionOfType($arguments[0]))
+                : self::wrongCount('IntersectionOf<T>', 1, \count($arguments)),
+            'TemplateTypes' => \count($arguments) === 3
+                ? self::templateTypes($arguments[0], $arguments[1], $arguments[2])
+                : self::wrongCount("TemplateTypes<T, Class, 'Name'>", 3, \count($arguments)),
+            default => null,
+        };
+    }
+
+    private static function templateTypes(Type $array, Type $class, Type $name): Type
+    {
+        $operator = "TemplateTypes<T, Class, 'Name'>";
+        $classNames = $class->getObjectClassNames();
+        if (\count($classNames) !== 1) {
+            return new ErrorType(\sprintf('%s takes one class as Class, %s given.', $operator, $class->describe(VerbosityLevel::typeOnly())));
+        }
+        $classes = $class->getObjectClassReflections();
+        if ($classes === []) {
+            return new ErrorType(\sprintf('%s: class %s not found.', $operator, $classNames[0]));
+        }
+        $names = $name->getConstantStrings();
+        if (\count($names) !== 1) {
+            return new ErrorType(\sprintf("%s takes the template's name as a string literal as 'Name', %s given.", $operator, $name->describe(VerbosityLevel::precise())));
+        }
+        if (!$classes[0]->getTemplateTypeMap()->hasType($names[0]->getValue())) {
+            return new ErrorType(\sprintf('%s: %s has no template type %s.', $operator, $classes[0]->getName(), $names[0]->getValue()));
         }
 
-        return null;
+        return self::resolvedIfPossible(new TemplateTypesType($array, $classes[0]->getName(), $names[0]->getValue()));
+    }
+
+    private static function resolvedIfPossible(LateResolvableType&Type $type): Type
+    {
+        return $type->isResolvable() ? $type->resolve() : $type;
+    }
+
+    private static function wrongCount(string $operator, int $expected, int $given): ErrorType
+    {
+        return new ErrorType(\sprintf('%s takes %d type argument%s, %d given.', $operator, $expected, $expected === 1 ? '' : 's', $given));
     }
 }

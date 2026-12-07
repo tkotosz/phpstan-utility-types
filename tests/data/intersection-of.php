@@ -16,6 +16,9 @@ function both($x): void { assertType('Pipeline\PHPStan\UtilityTypes\Tests\Inters
 /** @param IntersectionOf<array{a: Request, b: HasId}> $x a subtype beside its parent: the subtype (a union would give the parent) */
 function subtype($x): void { assertType('Pipeline\PHPStan\UtilityTypes\Tests\IntersectionOf\Request', $x); }
 
+/** @param IntersectionOf<array{}> $x no values: nothing to agree with, so anything */
+function none($x): void { assertType('mixed', $x); }
+
 /** @template-contravariant T what it takes */
 final class Wants {}
 

@@ -12,6 +12,7 @@ use PHPStan\Type\ErrorType;
 use PHPStan\Type\GeneralizePrecision;
 use PHPStan\Type\Generic\TemplateTypeVariance;
 use PHPStan\Type\LateResolvableType;
+use PHPStan\Type\MixedType;
 use PHPStan\Type\Traits\LateResolvableTypeTrait;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
@@ -61,15 +62,26 @@ final class IntersectionOfType implements CompoundType, LateResolvableType
     protected function getResult(): Type
     {
         $array = TypeUtils::resolveLateResolvableTypes($this->array);
-        $shapes = $array->getConstantArrays();
-        if ($shapes !== []) {
-            return TypeCombinator::union(...array_map(
-                static fn ($shape): Type => TypeCombinator::intersect(...array_map(TypeUtils::resolveLateResolvableTypes(...), $shape->getValueTypes())),
-                $shapes,
-            ));
+        if (!$array->isArray()->yes()) {
+            return new ErrorType(\sprintf('IntersectionOf<T> takes an array as T, %s given.', $array->describe(VerbosityLevel::typeOnly())));
         }
-        // an array of unknown keys: every value is of its one value type
-        return $array->isArray()->yes() ? $array->getIterableValueType() : new ErrorType();
+        $shapes = $array->getConstantArrays();
+        if ($shapes === []) {
+            // an array of unknown keys: every value is of its one value type
+            return $array->getIterableValueType();
+        }
+
+        return TypeCombinator::union(...array_map(
+            static fn ($shape): Type => self::intersectionOf($shape->getValueTypes()),
+            $shapes,
+        ));
+    }
+
+    /** @param array<Type> $values */
+    private static function intersectionOf(array $values): Type
+    {
+        // no values: nothing to agree with, so anything (the empty intersection is mixed)
+        return $values === [] ? new MixedType() : TypeCombinator::intersect(...array_map(TypeUtils::resolveLateResolvableTypes(...), $values));
     }
 
     /** @param callable(Type): Type $cb */

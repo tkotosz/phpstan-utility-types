@@ -16,6 +16,7 @@ use PHPStan\Type\ErrorType;
 use PHPStan\Type\GeneralizePrecision;
 use PHPStan\Type\Generic\TemplateTypeVariance;
 use PHPStan\Type\LateResolvableType;
+use PHPStan\Type\ObjectType;
 use PHPStan\Type\Traits\LateResolvableTypeTrait;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
@@ -64,26 +65,46 @@ final class TemplateTypesType implements CompoundType, LateResolvableType
 
     protected function getResult(): Type
     {
-        $of = fn (Type $value): Type => $value->getTemplateType($this->class, $this->name);
         $array = TypeUtils::resolveLateResolvableTypes($this->array);
+        if (!$array->isArray()->yes()) {
+            return new ErrorType(\sprintf('%s takes an array as T, %s given.', $this->operator(), $array->describe(VerbosityLevel::typeOnly())));
+        }
         $shapes = $array->getConstantArrays();
-        if ($shapes !== []) {
-            $results = [];
-            foreach ($shapes as $shape) {
-                $builder = ConstantArrayTypeBuilder::createEmpty();
-                foreach ($shape->getKeyTypes() as $i => $key) {
-                    $builder->setOffsetValueType($key, $of($shape->getValueTypes()[$i]), $shape->isOptionalKey($i));
+        if ($shapes === []) {
+            // an array of unknown keys: its one value type replaced
+            $value = $this->templateTypeOf($array->getIterableValueType());
+
+            return $value instanceof ErrorType ? $value : new ArrayType($array->getIterableKeyType(), $value);
+        }
+        $results = [];
+        foreach ($shapes as $shape) {
+            $builder = ConstantArrayTypeBuilder::createEmpty();
+            foreach ($shape->getKeyTypes() as $i => $key) {
+                $value = $this->templateTypeOf($shape->getValueTypes()[$i]);
+                if ($value instanceof ErrorType) {
+                    return $value;
                 }
-                $results[] = $builder->getArray();
+                $builder->setOffsetValueType($key, $value, $shape->isOptionalKey($i));
             }
-
-            return TypeCombinator::union(...$results);
-        }
-        if ($array->isArray()->yes()) {
-            return new ArrayType($array->getIterableKeyType(), $of($array->getIterableValueType()));
+            $results[] = $builder->getArray();
         }
 
-        return new ErrorType();
+        return TypeCombinator::union(...$results);
+    }
+
+    /** The template type of one value; an error type with the reason when the value is not of the class. */
+    private function templateTypeOf(Type $value): Type
+    {
+        if (!(new ObjectType($this->class))->isSuperTypeOf($value)->yes()) {
+            return new ErrorType(\sprintf('%s: every value of T must be a %s, %s given.', $this->operator(), $this->class, $value->describe(VerbosityLevel::typeOnly())));
+        }
+
+        return $value->getTemplateType($this->class, $this->name);
+    }
+
+    private function operator(): string
+    {
+        return \sprintf("TemplateTypes<T, %s, '%s'>", $this->class, $this->name);
     }
 
     /** @param callable(Type): Type $cb */

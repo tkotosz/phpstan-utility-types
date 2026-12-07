@@ -124,6 +124,34 @@ includes:
 
 Requires PHP 8.4 or later and PHPStan 2.4 or later.
 
+## Mistakes
+
+A misused type is reported, with the reason as the error's tip. Most types are written without
+template types; they are worked out where they are written, and reported there:
+
+```text
+ ------ ----------------------------------------------------------------------
+  Line   src/Orders.php
+ ------ ----------------------------------------------------------------------
+  12     PHPDoc tag @param for parameter $x contains unresolvable type.
+         🪪  parameter.unresolvableType
+         💡  IntersectionOf<T> takes an array as T, int given.
+ ------ ----------------------------------------------------------------------
+```
+
+The reasons:
+
+- the wrong number of type arguments;
+- `T` of `IntersectionOf` or `TemplateTypes` is not an array;
+- a value of `T` of `TemplateTypes` is not a `Class`;
+- `Class` of `TemplateTypes` is not one known class, `'Name'` is not a string literal, or `Class`
+  has no template type `Name` (checked where it is written, even when `T` is a template type).
+
+A type holding template types is worked out at each call, and a call that makes it go wrong is
+reported there (`function.unresolvableReturnType`), as PHPStan does for its own `value-of<T>`. Give
+the template a bound (`@template T of array<string, Future<mixed>>`) and a wrong argument is
+reported as a wrong argument instead.
+
 ## Notes
 
 - When `Exclude` leaves nothing, it gives an explicit `never`, which PHPStan reads as "nothing
@@ -131,6 +159,7 @@ Requires PHP 8.4 or later and PHPStan 2.4 or later.
 - `IntersectionOf` intersects the values one by one. Taking their union first would lose a
   subtype beside its parent: `Request|HasId` is `HasId`, so `IntersectionOf<array{a: Request, b:
   HasId}>` is `Request`, where intersecting the union would give `HasId`.
+- `IntersectionOf` of an empty array is `mixed`: with no values there is nothing to agree with.
 - The types are built on PHPStan's late-resolvable types, as PHPStan's guide to custom PHPDoc
   types shows. That interface is outside PHPStan's backward-compatibility promise, so a minor
   PHPStan release may require an update of this package.
@@ -139,7 +168,7 @@ Requires PHP 8.4 or later and PHPStan 2.4 or later.
 
 ```sh
 composer install
-vendor/bin/phpunit                 # each assertType() in tests/data (TypeInferenceTestCase)
+vendor/bin/phpunit                 # each assertType() in tests/data, each error in tests/misuse
 vendor/bin/phpstan analyse         # level max
 ```
 
