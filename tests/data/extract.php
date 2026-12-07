@@ -32,3 +32,21 @@ function scalars($x): void { assertType('null', $x); }
 function problemsIn(mixed $x): mixed { return $x; }
 
 function generic(Answer|Taken $value): void { assertType('Turnout\PHPStan\UtilityTypes\Tests\Extract\Taken', problemsIn($value)); }
+
+/**
+ * @template TErr of Problem
+ */
+final class Flow
+{
+    /**
+     * @template TStep
+     * @param callable(): TStep $step
+     * @return Flow<TErr|Extract<TStep, Problem>>
+     */
+    public function then(callable $step): self { return $this; }
+}
+
+final class Save { public function __invoke(): Page|Taken|Broken { return new Page(); } }
+
+/** @param Flow<Taken> $flow beside errors already there, as the union of the two */
+function beside(Flow $flow): void { assertType('Turnout\PHPStan\UtilityTypes\Tests\Extract\Flow<Turnout\PHPStan\UtilityTypes\Tests\Extract\Broken|Turnout\PHPStan\UtilityTypes\Tests\Extract\Taken>', $flow->then(new Save())); }

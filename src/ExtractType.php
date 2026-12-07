@@ -59,6 +59,11 @@ final class ExtractType implements CompoundType, LateResolvableType
 
     protected function getResult(): Type
     {
+        if (!$this->isResolvable()) {
+            // asked before the call has resolved its template types (a union being simplified):
+            // what it may be is all of T; worked out for real once they are known
+            return $this->from;
+        }
         // late types inside (a template-type<…> of a union, say) resolved first, so the union is seen
         $from = TypeUtils::resolveLateResolvableTypes($this->from);
         $wanted = TypeUtils::resolveLateResolvableTypes($this->kept);
