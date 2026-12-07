@@ -24,7 +24,7 @@ use PHPStan\Type\VerbosityLevel;
 
 /**
  * TemplateTypes<T, Class, 'Name'>: the array T with each value replaced by its template type
- * Name of Class, the keys kept: `array{user: Pipeline<Request, User, E>}` → `array{user: User}`.
+ * Name of Class, the keys kept: `array{user: Future<User>}` → `array{user: User}`.
  * What `template-type<…>` does for one type, for every value of an array.
  */
 // @phpstan-ignore phpstanApi.interface (as PHPStan's guide to late-resolvable types shows: may need a change in a minor PHPStan version)

@@ -31,3 +31,6 @@ function t(Future $user, Future $orders, array $many): void
     // an array of unknown keys: its value type replaced
     assertType('array<string, int>', await($many));
 }
+
+/** @param TemplateTypes<array{user: Future<User>, orders?: Future<Orders>}, Future, 'T'> $x optional keys stay optional */
+function optional($x): void { assertType('array{user: Pipeline\PHPStan\UtilityTypes\Tests\TemplateTypes\User, orders?: Pipeline\PHPStan\UtilityTypes\Tests\TemplateTypes\Orders}', $x); }

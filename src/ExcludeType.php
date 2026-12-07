@@ -8,6 +8,7 @@ use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\Type\CompoundType;
+use PHPStan\Type\GeneralizePrecision;
 use PHPStan\Type\Generic\TemplateTypeVariance;
 use PHPStan\Type\LateResolvableType;
 use PHPStan\Type\NeverType;
@@ -92,7 +93,7 @@ final class ExcludeType implements CompoundType, LateResolvableType
         return $from === $this->from && $removed === $this->removed ? $this : new self($from, $removed);
     }
 
-    public function generalize(\PHPStan\Type\GeneralizePrecision $precision): Type
+    public function generalize(GeneralizePrecision $precision): Type
     {
         return $this;
     }

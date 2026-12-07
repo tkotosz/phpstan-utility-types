@@ -1,6 +1,6 @@
 {
     "name": "pipeline/phpstan-utility-types",
-    "description": "Utility types for PHPStan's PHPDoc, as TypeScript has them: Exclude<T, U>, TemplateTypes<T, Class, 'Name'>, IntersectionOf<T>",
+    "description": "PHPDoc types computed from other types, for PHPStan: Exclude<T, U>, TemplateTypes<T, Class, 'Name'>, IntersectionOf<T>",
     "type": "phpstan-extension",
     "keywords": [
         "phpstan",
