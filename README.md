@@ -56,7 +56,7 @@ Requires PHP 8.4 or later and PHPStan 2.4 or later.
 
 ## Notes
 
-- Nothing to do with `Exclude` left: an explicit `never`.
+- When `Exclude` leaves nothing, it gives an explicit `never`.
 - `IntersectionOf` takes the values one by one: a union of them first would lose a subtype
   standing beside its parent (`Request|HasId` is `HasId`).
 - The types implement PHPStan's late-resolvable types as its guide to custom PHPDoc types shows;
