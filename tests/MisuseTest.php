@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Pipeline\PHPStan\UtilityTypes\Tests;
+namespace Turnout\PHPStan\UtilityTypes\Tests;
 
 use PHPUnit\Framework\TestCase;
 

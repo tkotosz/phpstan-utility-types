@@ -1,5 +1,5 @@
 {
-    "name": "pipeline/phpstan-utility-types",
+    "name": "turnout/phpstan-utility-types",
     "description": "PHPDoc types computed from other types, for PHPStan: Exclude<T, U>, TemplateTypes<T, Class, 'Name'>, IntersectionOf<T>",
     "type": "phpstan-extension",
     "keywords": [
@@ -19,12 +19,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Pipeline\\PHPStan\\UtilityTypes\\": "src/"
+            "Turnout\\PHPStan\\UtilityTypes\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Pipeline\\PHPStan\\UtilityTypes\\Tests\\": "tests/"
+            "Turnout\\PHPStan\\UtilityTypes\\Tests\\": "tests/"
         },
         "classmap": [
             "tests/data/"
