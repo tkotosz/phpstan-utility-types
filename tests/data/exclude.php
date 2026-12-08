@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Turnout\PHPStan\UtilityTypes\Tests\Exclude;
+namespace Tkotosz\PHPStan\UtilityTypes\Tests\Exclude;
 
 use function PHPStan\Testing\assertType;
 
@@ -12,13 +12,13 @@ final class Taken implements Problem {}
 final class Broken implements Problem {}
 
 /** @param Exclude<InvalidEmail|Taken|Broken, InvalidEmail> $x */
-function one($x): void { assertType('Turnout\PHPStan\UtilityTypes\Tests\Exclude\Broken|Turnout\PHPStan\UtilityTypes\Tests\Exclude\Taken', $x); }
+function one($x): void { assertType('Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Broken|Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Taken', $x); }
 
 /** @param Exclude<InvalidEmail|Taken, Problem> $x a parent removes its subtypes */
 function all($x): void { assertType('*NEVER*', $x); }
 
 /** @param Exclude<Problem, InvalidEmail> $x a member only partly excluded stays */
-function partly($x): void { assertType('Turnout\PHPStan\UtilityTypes\Tests\Exclude\Problem', $x); }
+function partly($x): void { assertType('Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Problem', $x); }
 
 /** @param Exclude<int|string|null, null> $x */
 function scalars($x): void { assertType('int|string', $x); }
@@ -48,6 +48,6 @@ final class Errors
 /** @param Errors<InvalidEmail|Taken|Broken> $errors */
 function handlers(Errors $errors): void
 {
-    assertType('Turnout\PHPStan\UtilityTypes\Tests\Exclude\Errors<Turnout\PHPStan\UtilityTypes\Tests\Exclude\Broken|Turnout\PHPStan\UtilityTypes\Tests\Exclude\Taken>', $errors->handle(static function (InvalidEmail $e): void {}));
-    assertType('Turnout\PHPStan\UtilityTypes\Tests\Exclude\Errors<*NEVER*>', $errors->handle(static function (InvalidEmail|Taken $e): void {})->handle(static function (Broken $e): void {}));
+    assertType('Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Errors<Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Broken|Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Taken>', $errors->handle(static function (InvalidEmail $e): void {}));
+    assertType('Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Errors<*NEVER*>', $errors->handle(static function (InvalidEmail|Taken $e): void {})->handle(static function (Broken $e): void {}));
 }

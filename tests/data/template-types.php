@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Turnout\PHPStan\UtilityTypes\Tests\TemplateTypes;
+namespace Tkotosz\PHPStan\UtilityTypes\Tests\TemplateTypes;
 
 use function PHPStan\Testing\assertType;
 
@@ -27,10 +27,10 @@ function await(array $futures): array { throw new \LogicException(); }
 function t(Future $user, Future $orders, array $many): void
 {
     // each value replaced by its template type, the keys kept
-    assertType('array{user: Turnout\PHPStan\UtilityTypes\Tests\TemplateTypes\User, orders: Turnout\PHPStan\UtilityTypes\Tests\TemplateTypes\Orders}', await(['user' => $user, 'orders' => $orders]));
+    assertType('array{user: Tkotosz\PHPStan\UtilityTypes\Tests\TemplateTypes\User, orders: Tkotosz\PHPStan\UtilityTypes\Tests\TemplateTypes\Orders}', await(['user' => $user, 'orders' => $orders]));
     // an array of unknown keys: its value type replaced
     assertType('array<string, int>', await($many));
 }
 
 /** @param TemplateTypes<array{user: Future<User>, orders?: Future<Orders>}, Future, 'T'> $x optional keys stay optional */
-function optional($x): void { assertType('array{user: Turnout\PHPStan\UtilityTypes\Tests\TemplateTypes\User, orders?: Turnout\PHPStan\UtilityTypes\Tests\TemplateTypes\Orders}', $x); }
+function optional($x): void { assertType('array{user: Tkotosz\PHPStan\UtilityTypes\Tests\TemplateTypes\User, orders?: Tkotosz\PHPStan\UtilityTypes\Tests\TemplateTypes\Orders}', $x); }

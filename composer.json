@@ -1,6 +1,6 @@
 {
-    "name": "turnout/phpstan-utility-types",
-    "description": "PHPDoc types computed from other types, for PHPStan: Exclude<T, U>, TemplateTypes<T, Class, 'Name'>, IntersectionOf<T>",
+    "name": "tkotosz/phpstan-utility-types",
+    "description": "PHPDoc types computed from other types, for PHPStan: Exclude<T, U>, Extract<T, U>, TemplateTypes<T, Class, 'Name'>, IntersectionOf<T>",
     "type": "phpstan-extension",
     "keywords": [
         "phpstan",
@@ -19,12 +19,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Turnout\\PHPStan\\UtilityTypes\\": "src/"
+            "Tkotosz\\PHPStan\\UtilityTypes\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Turnout\\PHPStan\\UtilityTypes\\Tests\\": "tests/"
+            "Tkotosz\\PHPStan\\UtilityTypes\\Tests\\": "tests/"
         },
         "classmap": [
             "tests/data/"

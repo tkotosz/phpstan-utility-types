@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Turnout\PHPStan\UtilityTypes\Tests;
+namespace Tkotosz\PHPStan\UtilityTypes\Tests;
 
 use PHPUnit\Framework\TestCase;
 
