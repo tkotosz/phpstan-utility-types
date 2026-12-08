@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Each `// error: <identifier>: <reason>` expects that error, with that reason as its tip, on the
 // next line of code (comments and PHPDoc skipped); MisuseTest fails on any other error.
 
-namespace Turnout\PHPStan\UtilityTypes\Tests\Misuse;
+namespace Tkotosz\PHPStan\UtilityTypes\Tests\Misuse;
 
 /** @template T */
 final class Future {}
@@ -30,16 +30,16 @@ function intersectionOfInt(mixed $x): void {}
 
 final class Holder
 {
-    // error: property.unresolvableType: TemplateTypes<T, Turnout\PHPStan\UtilityTypes\Tests\Misuse\Future, 'T'> takes an array as T, int given.
+    // error: property.unresolvableType: TemplateTypes<T, Tkotosz\PHPStan\UtilityTypes\Tests\Misuse\Future, 'T'> takes an array as T, int given.
     /** @var TemplateTypes<int, Future, 'T'> */
     public mixed $futures;
 }
 
-// error: parameter.unresolvableType: TemplateTypes<T, Turnout\PHPStan\UtilityTypes\Tests\Misuse\Future, 'T'>: every value of T must be a Turnout\PHPStan\UtilityTypes\Tests\Misuse\Future, Turnout\PHPStan\UtilityTypes\Tests\Misuse\User given.
+// error: parameter.unresolvableType: TemplateTypes<T, Tkotosz\PHPStan\UtilityTypes\Tests\Misuse\Future, 'T'>: every value of T must be a Tkotosz\PHPStan\UtilityTypes\Tests\Misuse\Future, Tkotosz\PHPStan\UtilityTypes\Tests\Misuse\User given.
 /** @param TemplateTypes<array{a: User}, Future, 'T'> $x */
 function notFutureInShape(mixed $x): void {}
 
-// error: parameter.unresolvableType: TemplateTypes<T, Turnout\PHPStan\UtilityTypes\Tests\Misuse\Future, 'T'>: every value of T must be a Turnout\PHPStan\UtilityTypes\Tests\Misuse\Future, Turnout\PHPStan\UtilityTypes\Tests\Misuse\User given.
+// error: parameter.unresolvableType: TemplateTypes<T, Tkotosz\PHPStan\UtilityTypes\Tests\Misuse\Future, 'T'>: every value of T must be a Tkotosz\PHPStan\UtilityTypes\Tests\Misuse\Future, Tkotosz\PHPStan\UtilityTypes\Tests\Misuse\User given.
 /** @param TemplateTypes<array<string, User>, Future, 'T'> $x */
 function notFutureInArray(mixed $x): void {}
 
@@ -47,7 +47,7 @@ function notFutureInArray(mixed $x): void {}
 /** @param TemplateTypes<array{}, int, 'T'> $x */
 function classNotAClass(mixed $x): void {}
 
-// error: parameter.unresolvableType: TemplateTypes<T, Class, 'Name'>: class Turnout\PHPStan\UtilityTypes\Tests\Misuse\Nope not found.
+// error: parameter.unresolvableType: TemplateTypes<T, Class, 'Name'>: class Tkotosz\PHPStan\UtilityTypes\Tests\Misuse\Nope not found.
 /** @param TemplateTypes<array{}, Nope, 'T'> $x */
 function classNotFound(mixed $x): void {}
 
@@ -55,7 +55,7 @@ function classNotFound(mixed $x): void {}
 /** @param TemplateTypes<array{}, Future, 1> $x */
 function nameNotAString(mixed $x): void {}
 
-// error: return.unresolvableType: TemplateTypes<T, Class, 'Name'>: Turnout\PHPStan\UtilityTypes\Tests\Misuse\Future has no template type X.
+// error: return.unresolvableType: TemplateTypes<T, Class, 'Name'>: Tkotosz\PHPStan\UtilityTypes\Tests\Misuse\Future has no template type X.
 /**
  * Checked where it is written, though T is known only at a call.
  *

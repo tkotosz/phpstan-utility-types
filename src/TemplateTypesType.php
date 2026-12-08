@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Turnout\PHPStan\UtilityTypes;
+namespace Tkotosz\PHPStan\UtilityTypes;
 
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprStringNode;
 use PHPStan\PhpDocParser\Ast\Type\ConstTypeNode;

@@ -2,6 +2,6 @@
 # Picked up by phpstan/extension-installer, or included by hand.
 services:
     -
-        class: Turnout\PHPStan\UtilityTypes\UtilityTypesTypeNodeResolverExtension
+        class: Tkotosz\PHPStan\UtilityTypes\UtilityTypesTypeNodeResolverExtension
         tags:
             - phpstan.phpDoc.typeNodeResolverExtension

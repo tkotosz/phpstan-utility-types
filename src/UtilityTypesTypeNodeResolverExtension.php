@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Turnout\PHPStan\UtilityTypes;
+namespace Tkotosz\PHPStan\UtilityTypes;
 
 use PHPStan\Analyser\NameScope;
 use PHPStan\PhpDoc\TypeNodeResolver;

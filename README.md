@@ -136,7 +136,7 @@ subject can check `never`.
 ## Installation
 
 ```sh
-composer require --dev turnout/phpstan-utility-types
+composer require --dev tkotosz/phpstan-utility-types
 ```
 
 With [phpstan/extension-installer](https://github.com/phpstan/extension-installer) it is picked up
@@ -144,7 +144,7 @@ automatically. Otherwise include it in your PHPStan configuration:
 
 ```yaml
 includes:
-    - vendor/turnout/phpstan-utility-types/extension.neon
+    - vendor/tkotosz/phpstan-utility-types/extension.neon
 ```
 
 Requires PHP 8.4 or later and PHPStan 2.4 or later.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Turnout\PHPStan\UtilityTypes\Tests\IntersectionOf;
+namespace Tkotosz\PHPStan\UtilityTypes\Tests\IntersectionOf;
 
 use function PHPStan\Testing\assertType;
 
@@ -11,10 +11,10 @@ interface HasName {}
 final class Request implements HasId, HasName {}
 
 /** @param IntersectionOf<array{a: HasId, b: HasName}> $x */
-function both($x): void { assertType('Turnout\PHPStan\UtilityTypes\Tests\IntersectionOf\HasId&Turnout\PHPStan\UtilityTypes\Tests\IntersectionOf\HasName', $x); }
+function both($x): void { assertType('Tkotosz\PHPStan\UtilityTypes\Tests\IntersectionOf\HasId&Tkotosz\PHPStan\UtilityTypes\Tests\IntersectionOf\HasName', $x); }
 
 /** @param IntersectionOf<array{a: Request, b: HasId}> $x a subtype beside its parent: the subtype (a union would give the parent) */
-function subtype($x): void { assertType('Turnout\PHPStan\UtilityTypes\Tests\IntersectionOf\Request', $x); }
+function subtype($x): void { assertType('Tkotosz\PHPStan\UtilityTypes\Tests\IntersectionOf\Request', $x); }
 
 /** @param IntersectionOf<array{}> $x no values: nothing to agree with, so anything */
 function none($x): void { assertType('mixed', $x); }
@@ -36,5 +36,5 @@ function needs(array $parts): mixed { throw new \LogicException(); }
 function generic(Wants $a, Wants $b): void
 {
     // what every one of them wants
-    assertType('Turnout\PHPStan\UtilityTypes\Tests\IntersectionOf\Request', needs(['a' => $a, 'b' => $b]));
+    assertType('Tkotosz\PHPStan\UtilityTypes\Tests\IntersectionOf\Request', needs(['a' => $a, 'b' => $b]));
 }
