@@ -10,6 +10,7 @@ use PHPStan\PhpDoc\TypeNodeResolverAwareExtension;
 use PHPStan\PhpDoc\TypeNodeResolverExtension;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ErrorType;
 use PHPStan\Type\LateResolvableType;
 use PHPStan\Type\Type;
@@ -22,10 +23,19 @@ use PHPStan\Type\VerbosityLevel;
  * and a misused one is an error type with the reason, which PHPStan reports where it is written
  * ("contains unresolvable type"). A type holding template types is worked out at each call, and
  * reported there if it goes wrong.
+ *
+ * A class of the same name where the type is written wins: a project's own `Extract<…>` keeps its
+ * meaning.
  */
 final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExtension, TypeNodeResolverAwareExtension
 {
+    private const array NAMES = ['Exclude', 'Extract', 'IntersectionOf', 'TemplateTypes'];
+
     private TypeNodeResolver $resolver;
+
+    public function __construct(private ReflectionProvider $reflectionProvider)
+    {
+    }
 
     public function setTypeNodeResolver(TypeNodeResolver $typeNodeResolver): void
     {
@@ -37,9 +47,13 @@ final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExt
         if (!$typeNode instanceof GenericTypeNode) {
             return null;
         }
+        $name = (string) $typeNode->type;
+        if (!\in_array($name, self::NAMES, true) || $this->reflectionProvider->hasClass($nameScope->resolveStringName($name))) {
+            return null;
+        }
         $arguments = array_map(fn (TypeNode $argument): Type => $this->resolver->resolve($argument, $nameScope), $typeNode->genericTypes);
 
-        return match ((string) $typeNode->type) {
+        return match ($name) {
             'Exclude' => \count($arguments) === 2
                 ? self::resolvedIfPossible(new ExcludeType($arguments[0], $arguments[1]))
                 : self::wrongCount('Exclude<T, U>', 2, \count($arguments)),
@@ -52,7 +66,6 @@ final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExt
             'TemplateTypes' => \count($arguments) === 3
                 ? self::templateTypes($arguments[0], $arguments[1], $arguments[2])
                 : self::wrongCount("TemplateTypes<T, Class, 'Name'>", 3, \count($arguments)),
-            default => null,
         };
     }
 

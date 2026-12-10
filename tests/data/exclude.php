@@ -10,6 +10,7 @@ interface Problem {}
 final class InvalidEmail implements Problem {}
 final class Taken implements Problem {}
 final class Broken implements Problem {}
+enum Suit { case Hearts; case Spades; case Clubs; }
 
 /** @param Exclude<InvalidEmail|Taken|Broken, InvalidEmail> $x */
 function one($x): void { assertType('Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Broken|Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Taken', $x); }
@@ -22,6 +23,12 @@ function partly($x): void { assertType('Tkotosz\PHPStan\UtilityTypes\Tests\Exclu
 
 /** @param Exclude<int|string|null, null> $x */
 function scalars($x): void { assertType('int|string', $x); }
+
+/** @param Exclude<bool, false> $x bool taken as true|false */
+function boolean($x): void { assertType('true', $x); }
+
+/** @param Exclude<Suit, Suit::Hearts> $x an enum taken as its cases */
+function cases($x): void { assertType('Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Suit::Clubs|Tkotosz\PHPStan\UtilityTypes\Tests\Exclude\Suit::Spades', $x); }
 
 /**
  * @template T

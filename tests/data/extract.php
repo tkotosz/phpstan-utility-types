@@ -11,6 +11,7 @@ interface Answer {}
 final class Taken implements Problem {}
 final class Broken implements Problem {}
 final class Page implements Answer {}
+enum Suit { case Hearts; case Spades; case Clubs; }
 
 /** @param Extract<Page|Taken|Broken, Problem> $x the members that are U */
 function errors($x): void { assertType('Tkotosz\PHPStan\UtilityTypes\Tests\Extract\Broken|Tkotosz\PHPStan\UtilityTypes\Tests\Extract\Taken', $x); }
@@ -23,6 +24,12 @@ function none($x): void { assertType('*NEVER*', $x); }
 
 /** @param Extract<int|string|null, null> $x */
 function scalars($x): void { assertType('null', $x); }
+
+/** @param Extract<bool, true> $x bool taken as true|false */
+function boolean($x): void { assertType('true', $x); }
+
+/** @param Extract<Suit, Suit::Hearts|Suit::Clubs> $x an enum taken as its cases */
+function cases($x): void { assertType('Tkotosz\PHPStan\UtilityTypes\Tests\Extract\Suit::Clubs|Tkotosz\PHPStan\UtilityTypes\Tests\Extract\Suit::Hearts', $x); }
 
 /**
  * @template T

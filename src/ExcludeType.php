@@ -62,7 +62,7 @@ final class ExcludeType implements CompoundType, LateResolvableType
         $from = TypeUtils::resolveLateResolvableTypes($this->from);
         $removed = TypeUtils::resolveLateResolvableTypes($this->removed);
         $kept = [];
-        foreach (TypeUtils::flattenTypes($from) as $member) {
+        foreach (UnionMembers::of($from) as $member) {
             if (!$removed->isSuperTypeOf($member)->yes()) {
                 $kept[] = $member;
             }

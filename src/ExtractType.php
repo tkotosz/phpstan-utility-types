@@ -68,7 +68,7 @@ final class ExtractType implements CompoundType, LateResolvableType
         $from = TypeUtils::resolveLateResolvableTypes($this->from);
         $wanted = TypeUtils::resolveLateResolvableTypes($this->kept);
         $kept = [];
-        foreach (TypeUtils::flattenTypes($from) as $member) {
+        foreach (UnionMembers::of($from) as $member) {
             if ($wanted->isSuperTypeOf($member)->yes()) {
                 $kept[] = $member;
             }
