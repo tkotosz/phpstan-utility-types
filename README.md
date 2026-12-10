@@ -1,4 +1,8 @@
-# PHPStan utility types
+# tkotosz/phpstan-utility-types
+
+[![License](https://poser.pugx.org/tkotosz/phpstan-utility-types/license)](https://packagist.org/packages/tkotosz/phpstan-utility-types)
+[![Latest Stable Version](https://poser.pugx.org/tkotosz/phpstan-utility-types/version)](https://packagist.org/packages/tkotosz/phpstan-utility-types)
+[![CI](https://github.com/tkotosz/phpstan-utility-types/actions/workflows/ci.yml/badge.svg)](https://github.com/tkotosz/phpstan-utility-types/actions/workflows/ci.yml)
 
 A PHPStan extension with four PHPDoc types that compute a type from other types, in the spirit
 of TypeScript's utility types:
@@ -33,6 +37,8 @@ A conditional type does not fill the first gap when both sides are template type
 - a member that is a subtype of `U` is removed too: `Exclude<InvalidEmail|Taken, Problem>` is
   `never` when both implement `Problem`;
 - a member only partly `U` stays: `Exclude<Problem, InvalidEmail>` is `Problem`;
+- `bool` counts as `true|false` and an enum as the union of its cases: `Exclude<bool, false>` is
+  `true`, `Exclude<Suit, Suit::Hearts>` is `Suit::Spades|Suit::Clubs`;
 - when nothing is left, it is `never`.
 
 ```php
@@ -69,6 +75,7 @@ Together they split `T`.
   Problem>` is `Taken`. A class could implement both interfaces, but a value typed `Answer` is
   not taken for a `Problem`. A conditional type (`T is Problem ? T : never`) gives
   `Answer&Problem` for it instead;
+- `bool` and enums count as unions, as for `Exclude`: `Extract<bool, true>` is `true`;
 - when none is, it is `never`.
 
 ```php
@@ -179,6 +186,8 @@ reported as a wrong argument instead.
 
 ## Notes
 
+- A class of the same name where the type is written wins: with your own `Extract` class in
+  scope, `Extract<…>` is that class, not this package's type.
 - When `Exclude` leaves nothing, it gives an explicit `never`, which PHPStan reads as "nothing
   left". An implicit `never` would read as a type PHPStan could not work out.
 - `IntersectionOf` intersects the values one by one. Taking their union first would lose a
