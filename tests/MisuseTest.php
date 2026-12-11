@@ -6,6 +6,10 @@ namespace Tkotosz\PHPStan\UtilityTypes\Tests;
 
 use PHPUnit\Framework\TestCase;
 
+use function Safe\exec;
+use function Safe\file;
+use function Safe\preg_match;
+
 /**
  * A misused type is reported, with the reason: runs `phpstan analyse` on tests/misuse/misuse.php
  * and compares its errors with the `// error: <identifier>: <reason>` comments there.
@@ -23,12 +27,13 @@ final class MisuseTest extends TestCase
     /** @return list<string> "line identifier: reason", from the comments in the fixture */
     private static function expectedErrors(): array
     {
-        $lines = file(self::FIXTURE, FILE_IGNORE_NEW_LINES) ?: [];
+        $lines = file(self::FIXTURE, FILE_IGNORE_NEW_LINES);
         $expected = [];
         $pending = [];
         foreach ($lines as $i => $line) {
             $line = trim($line);
             if (preg_match('~^// error: (\S+): (.+)$~', $line, $match) === 1) {
+                self::assertArrayHasKey(2, $match); // Safe's preg_match() doesn't tell PHPStan the groups
                 $pending[] = $match[1] . ': ' . $match[2];
                 continue;
             }
@@ -57,9 +62,13 @@ final class MisuseTest extends TestCase
         $config = escapeshellarg(self::CONFIG);
         // a cached result would hide a change in the extension
         exec("$phpstan clear-result-cache --configuration $config 2>&1", $output, $exitCode);
+        self::assertIsArray($output);
+        self::assertContainsOnlyString($output);
         self::assertSame(0, $exitCode, implode("\n", $output));
         $output = [];
         exec("$phpstan analyse --configuration $config --error-format json --no-progress 2>/dev/null", $output);
+        self::assertIsArray($output);
+        self::assertContainsOnlyString($output);
         $json = implode("\n", $output);
 
         /**
