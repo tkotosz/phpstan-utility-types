@@ -204,6 +204,7 @@ reported as a wrong argument instead.
 composer install
 vendor/bin/phpunit                 # each assertType() in tests/data, each error in tests/misuse
 vendor/bin/phpstan analyse         # level max
+vendor/bin/phpcs                   # code style (PSR-12); vendor/bin/phpcbf fixes it
 ```
 
 ## License

@@ -28,7 +28,10 @@ use PHPStan\Type\VerbosityLevel;
  * Name of Class, the keys kept: `array{user: Future<User>}` → `array{user: User}`.
  * What `template-type<…>` does for one type, for every value of an array.
  */
-// @phpstan-ignore phpstanApi.interface (as PHPStan's guide to late-resolvable types shows: may need a change in a minor PHPStan version)
+/*
+ * @phpstan-ignore phpstanApi.interface (as PHPStan's guide to late-resolvable types shows: may need a change in a
+ * minor PHPStan version)
+ */
 final class TemplateTypesType implements CompoundType, LateResolvableType
 {
     use LateResolvableTypeTrait;
@@ -50,7 +53,10 @@ final class TemplateTypesType implements CompoundType, LateResolvableType
 
     public function equals(Type $type): bool
     {
-        return $type instanceof self && $this->array->equals($type->array) && $this->class === $type->class && $this->name === $type->name;
+        return $type instanceof self
+            && $this->array->equals($type->array)
+            && $this->class === $type->class
+            && $this->name === $type->name;
     }
 
     public function describe(VerbosityLevel $level): string
@@ -67,7 +73,11 @@ final class TemplateTypesType implements CompoundType, LateResolvableType
     {
         $array = TypeUtils::resolveLateResolvableTypes($this->array);
         if (!$array->isArray()->yes()) {
-            return new ErrorType(\sprintf('%s takes an array as T, %s given.', $this->operator(), $array->describe(VerbosityLevel::typeOnly())));
+            return new ErrorType(\sprintf(
+                '%s takes an array as T, %s given.',
+                $this->operator(),
+                $array->describe(VerbosityLevel::typeOnly()),
+            ));
         }
         $shapes = $array->getConstantArrays();
         if ($shapes === []) {
@@ -96,7 +106,12 @@ final class TemplateTypesType implements CompoundType, LateResolvableType
     private function templateTypeOf(Type $value): Type
     {
         if (!(new ObjectType($this->class))->isSuperTypeOf($value)->yes()) {
-            return new ErrorType(\sprintf('%s: every value of T must be a %s, %s given.', $this->operator(), $this->class, $value->describe(VerbosityLevel::typeOnly())));
+            return new ErrorType(\sprintf(
+                '%s: every value of T must be a %s, %s given.',
+                $this->operator(),
+                $this->class,
+                $value->describe(VerbosityLevel::typeOnly()),
+            ));
         }
 
         return $value->getTemplateType($this->class, $this->name);

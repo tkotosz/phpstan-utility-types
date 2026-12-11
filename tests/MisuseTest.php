@@ -32,7 +32,12 @@ final class MisuseTest extends TestCase
                 $pending[] = $match[1] . ': ' . $match[2];
                 continue;
             }
-            if ($line === '' || str_starts_with($line, '//') || str_starts_with($line, '/**') || str_starts_with($line, '*')) {
+            if (
+                $line === ''
+                || str_starts_with($line, '//')
+                || str_starts_with($line, '/**')
+                || str_starts_with($line, '*')
+            ) {
                 continue;
             }
             // the next line of code: where the pending errors are expected
@@ -57,14 +62,20 @@ final class MisuseTest extends TestCase
         exec("$phpstan analyse --configuration $config --error-format json --no-progress 2>/dev/null", $output);
         $json = implode("\n", $output);
 
-        /** @var array{totals: array{errors: int}, files: array<string, array{messages: list<array{line: int, identifier: string, tip?: string}>}>} $result */
+        /**
+         * @var array{
+         *     totals: array{errors: int},
+         *     files: array<string, array{messages: list<array{line: int, identifier: string, tip?: string}>}>,
+         * } $result
+         */
         $result = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
         self::assertSame(0, $result['totals']['errors'], 'PHPStan failed outside the fixture: ' . $json);
 
         $reported = [];
         foreach ($result['files'] as $file) {
             foreach ($file['messages'] as $message) {
-                $reported[] = $message['line'] . ' ' . $message['identifier'] . ': ' . ($message['tip'] ?? '(no reason)');
+                $reported[] = $message['line'] . ' ' . $message['identifier'] . ': '
+                    . ($message['tip'] ?? '(no reason)');
             }
         }
 

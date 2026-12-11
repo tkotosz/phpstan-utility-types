@@ -23,7 +23,10 @@ use PHPStan\Type\VerbosityLevel;
  * perhaps U, an interface U's classes may also implement, is left out). The counterpart of
  * Exclude<T, U>: together they split T. Resolved once T and U hold no template types any more.
  */
-// @phpstan-ignore phpstanApi.interface (as PHPStan's guide to late-resolvable types shows: may need a change in a minor PHPStan version)
+/*
+ * @phpstan-ignore phpstanApi.interface (as PHPStan's guide to late-resolvable types shows: may need a change in a
+ * minor PHPStan version)
+ */
 final class ExtractType implements CompoundType, LateResolvableType
 {
     use LateResolvableTypeTrait;
@@ -39,7 +42,10 @@ final class ExtractType implements CompoundType, LateResolvableType
 
     public function getReferencedTemplateTypes(TemplateTypeVariance $positionVariance): array
     {
-        return [...$this->from->getReferencedTemplateTypes($positionVariance), ...$this->kept->getReferencedTemplateTypes($positionVariance)];
+        return [
+            ...$this->from->getReferencedTemplateTypes($positionVariance),
+            ...$this->kept->getReferencedTemplateTypes($positionVariance),
+        ];
     }
 
     public function equals(Type $type): bool
@@ -106,6 +112,9 @@ final class ExtractType implements CompoundType, LateResolvableType
 
     public function toPhpDocNode(): TypeNode
     {
-        return new GenericTypeNode(new IdentifierTypeNode('Extract'), [$this->from->toPhpDocNode(), $this->kept->toPhpDocNode()]);
+        return new GenericTypeNode(
+            new IdentifierTypeNode('Extract'),
+            [$this->from->toPhpDocNode(), $this->kept->toPhpDocNode()],
+        );
     }
 }

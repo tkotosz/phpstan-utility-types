@@ -48,10 +48,16 @@ final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExt
             return null;
         }
         $name = (string) $typeNode->type;
-        if (!\in_array($name, self::NAMES, true) || $this->reflectionProvider->hasClass($nameScope->resolveStringName($name))) {
+        if (
+            !\in_array($name, self::NAMES, true)
+            || $this->reflectionProvider->hasClass($nameScope->resolveStringName($name))
+        ) {
             return null;
         }
-        $arguments = array_map(fn (TypeNode $argument): Type => $this->resolver->resolve($argument, $nameScope), $typeNode->genericTypes);
+        $arguments = array_map(
+            fn (TypeNode $argument): Type => $this->resolver->resolve($argument, $nameScope),
+            $typeNode->genericTypes,
+        );
 
         return match ($name) {
             'Exclude' => \count($arguments) === 2
@@ -74,7 +80,11 @@ final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExt
         $operator = "TemplateTypes<T, Class, 'Name'>";
         $classNames = $class->getObjectClassNames();
         if (\count($classNames) !== 1) {
-            return new ErrorType(\sprintf('%s takes one class as Class, %s given.', $operator, $class->describe(VerbosityLevel::typeOnly())));
+            return new ErrorType(\sprintf(
+                '%s takes one class as Class, %s given.',
+                $operator,
+                $class->describe(VerbosityLevel::typeOnly()),
+            ));
         }
         $classes = $class->getObjectClassReflections();
         if ($classes === []) {
@@ -82,10 +92,19 @@ final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExt
         }
         $names = $name->getConstantStrings();
         if (\count($names) !== 1) {
-            return new ErrorType(\sprintf("%s takes the template's name as a string literal as 'Name', %s given.", $operator, $name->describe(VerbosityLevel::precise())));
+            return new ErrorType(\sprintf(
+                "%s takes the template's name as a string literal as 'Name', %s given.",
+                $operator,
+                $name->describe(VerbosityLevel::precise()),
+            ));
         }
         if (!$classes[0]->getTemplateTypeMap()->hasType($names[0]->getValue())) {
-            return new ErrorType(\sprintf('%s: %s has no template type %s.', $operator, $classes[0]->getName(), $names[0]->getValue()));
+            return new ErrorType(\sprintf(
+                '%s: %s has no template type %s.',
+                $operator,
+                $classes[0]->getName(),
+                $names[0]->getValue(),
+            ));
         }
 
         return self::resolvedIfPossible(new TemplateTypesType($array, $classes[0]->getName(), $names[0]->getValue()));
@@ -98,6 +117,12 @@ final class UtilityTypesTypeNodeResolverExtension implements TypeNodeResolverExt
 
     private static function wrongCount(string $operator, int $expected, int $given): ErrorType
     {
-        return new ErrorType(\sprintf('%s takes %d type argument%s, %d given.', $operator, $expected, $expected === 1 ? '' : 's', $given));
+        return new ErrorType(\sprintf(
+            '%s takes %d type argument%s, %d given.',
+            $operator,
+            $expected,
+            $expected === 1 ? '' : 's',
+            $given,
+        ));
     }
 }

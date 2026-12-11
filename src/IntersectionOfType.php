@@ -25,7 +25,10 @@ use PHPStan\Type\VerbosityLevel;
  * Taken value by value, so a value that is a subtype of another is not lost (a union of the two
  * would be the wider one).
  */
-// @phpstan-ignore phpstanApi.interface (as PHPStan's guide to late-resolvable types shows: may need a change in a minor PHPStan version)
+/*
+ * @phpstan-ignore phpstanApi.interface (as PHPStan's guide to late-resolvable types shows: may need a change in a
+ * minor PHPStan version)
+ */
 final class IntersectionOfType implements CompoundType, LateResolvableType
 {
     use LateResolvableTypeTrait;
@@ -63,7 +66,10 @@ final class IntersectionOfType implements CompoundType, LateResolvableType
     {
         $array = TypeUtils::resolveLateResolvableTypes($this->array);
         if (!$array->isArray()->yes()) {
-            return new ErrorType(\sprintf('IntersectionOf<T> takes an array as T, %s given.', $array->describe(VerbosityLevel::typeOnly())));
+            return new ErrorType(\sprintf(
+                'IntersectionOf<T> takes an array as T, %s given.',
+                $array->describe(VerbosityLevel::typeOnly()),
+            ));
         }
         $shapes = $array->getConstantArrays();
         if ($shapes === []) {
@@ -81,7 +87,9 @@ final class IntersectionOfType implements CompoundType, LateResolvableType
     private static function intersectionOf(array $values): Type
     {
         // no values: nothing to agree with, so anything (the empty intersection is mixed)
-        return $values === [] ? new MixedType() : TypeCombinator::intersect(...array_map(TypeUtils::resolveLateResolvableTypes(...), $values));
+        return $values === []
+            ? new MixedType()
+            : TypeCombinator::intersect(...array_map(TypeUtils::resolveLateResolvableTypes(...), $values));
     }
 
     /** @param callable(Type): Type $cb */

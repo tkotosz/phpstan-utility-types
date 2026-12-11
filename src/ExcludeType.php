@@ -22,7 +22,10 @@ use PHPStan\Type\VerbosityLevel;
  * Exclude<T, U>: the members of the union T that are not U (a subtype of U is removed too; a
  * member only partly U is kept). Resolved once T and U hold no template types any more.
  */
-// @phpstan-ignore phpstanApi.interface (as PHPStan's guide to late-resolvable types shows: may need a change in a minor PHPStan version)
+/*
+ * @phpstan-ignore phpstanApi.interface (as PHPStan's guide to late-resolvable types shows: may need a change in a
+ * minor PHPStan version)
+ */
 final class ExcludeType implements CompoundType, LateResolvableType
 {
     use LateResolvableTypeTrait;
@@ -38,7 +41,10 @@ final class ExcludeType implements CompoundType, LateResolvableType
 
     public function getReferencedTemplateTypes(TemplateTypeVariance $positionVariance): array
     {
-        return [...$this->from->getReferencedTemplateTypes($positionVariance), ...$this->removed->getReferencedTemplateTypes($positionVariance)];
+        return [
+            ...$this->from->getReferencedTemplateTypes($positionVariance),
+            ...$this->removed->getReferencedTemplateTypes($positionVariance),
+        ];
     }
 
     public function equals(Type $type): bool
@@ -100,6 +106,9 @@ final class ExcludeType implements CompoundType, LateResolvableType
 
     public function toPhpDocNode(): TypeNode
     {
-        return new GenericTypeNode(new IdentifierTypeNode('Exclude'), [$this->from->toPhpDocNode(), $this->removed->toPhpDocNode()]);
+        return new GenericTypeNode(
+            new IdentifierTypeNode('Exclude'),
+            [$this->from->toPhpDocNode(), $this->removed->toPhpDocNode()],
+        );
     }
 }
